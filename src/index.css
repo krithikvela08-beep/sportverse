@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ink text-white font-body antialiased;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #07081590;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #2b6bff, #9b5cff);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #9b5cff, #ff3d77);
+}
+
+::selection {
+  background: rgba(155, 92, 255, 0.4);
+  color: #fff;
+}
+
+@layer components {
+  .glass {
+    @apply bg-white/5 backdrop-blur-xl border border-white/10;
+  }
+  .glass-strong {
+    @apply bg-white/10 backdrop-blur-2xl border border-white/15;
+  }
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(120deg, #2b6bff, #9b5cff, #ff3d77, #ff7a18);
+    background-size: 300% 300%;
+    animation: gradientmove 8s ease infinite;
+  }
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 font-semibold text-white transition-all duration-300;
+    background-image: linear-gradient(120deg, #2b6bff, #9b5cff, #ff3d77);
+    background-size: 200% 200%;
+  }
+  .btn-primary:hover {
+    background-position: 100% 50%;
+    box-shadow: 0 0 40px -8px rgba(155, 92, 255, 0.7);
+    transform: translateY(-2px);
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 font-semibold text-white/90 glass transition-all duration-300 hover:bg-white/10 hover:-translate-y-0.5;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+  }
+  .section-title {
+    @apply font-display text-3xl sm:text-4xl font-bold tracking-tight;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .bg-aurora {
+    background:
+      radial-gradient(40% 50% at 20% 20%, rgba(43,107,255,0.35), transparent 60%),
+      radial-gradient(40% 50% at 80% 10%, rgba(155,92,255,0.35), transparent 60%),
+      radial-gradient(45% 55% at 70% 80%, rgba(255,61,119,0.28), transparent 60%),
+      radial-gradient(40% 50% at 15% 85%, rgba(22,224,163,0.25), transparent 60%);
+  }
+}
