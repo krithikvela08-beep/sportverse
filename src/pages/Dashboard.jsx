@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { Flame, Trophy, Newspaper, CalendarDays, Sparkles } from "lucide-react";
-import Navbar, { Avatar } from "../components/Navbar.jsx";
+import { Link } from "react-router-dom";
+import { Home, Radio, Sparkles, ArrowRight } from "lucide-react";
+import Sidebar from "../components/Sidebar.jsx";
+import { Avatar } from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import LiveMatches from "../components/sections/LiveMatches.jsx";
-import SportsCategories from "../components/sections/SportsCategories.jsx";
 import SportOfTheDay from "../components/sections/SportOfTheDay.jsx";
+import SportsCategories from "../components/sections/SportsCategories.jsx";
 import Athletes from "../components/sections/Athletes.jsx";
 import NewsSection from "../components/sections/NewsSection.jsx";
 import Rankings from "../components/sections/Rankings.jsx";
@@ -13,14 +16,7 @@ import Stadiums from "../components/sections/Stadiums.jsx";
 import Events from "../components/sections/Events.jsx";
 import FunFacts from "../components/sections/FunFacts.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { LIVE_MATCHES, UPCOMING_EVENTS, NEWS, ATHLETES } from "../data/sportsData.js";
-
-const quickStats = [
-  { icon: Flame, label: "Live now", value: LIVE_MATCHES.length, color: "#ff3d77" },
-  { icon: Trophy, label: "Athletes", value: `${ATHLETES.length}0+`, color: "#ff7a18" },
-  { icon: Newspaper, label: "Top stories", value: NEWS.length, color: "#2b6bff" },
-  { icon: CalendarDays, label: "Upcoming", value: UPCOMING_EVENTS.length, color: "#16e0a3" },
-];
+import { LIVE_MATCHES } from "../data/sportsData.js";
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -31,67 +27,84 @@ const greeting = () => {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const [activeSport, setActiveSport] = useState("all");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="relative">
-      <Navbar />
-      <main className="pt-28">
-        {/* Welcome banner */}
-        <section className="mx-auto max-w-7xl px-4 sm:px-6">
-          <motion.div
+    <div className="relative min-h-screen">
+      <Sidebar
+        activeSport={activeSport}
+        onSelect={setActiveSport}
+        mobileOpen={mobileOpen}
+        setMobileOpen={setMobileOpen}
+      />
+
+      <div className="lg:pl-72">
+        {/* Top bar */}
+        <header className="sticky top-0 z-20 px-4 pt-4 sm:px-6">
+          <div className="glass-strong flex items-center justify-between gap-3 rounded-2xl px-4 py-3 shadow-card">
+            <div className="flex items-center gap-3">
+              <Sidebar.MobileButton onOpen={() => setMobileOpen(true)} />
+              <Link to="/" className="btn-primary px-4 py-2 text-sm">
+                <Home size={16} /> Home
+              </Link>
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="chip glass hidden text-emerald2 sm:inline-flex">
+                <Radio size={12} className="animate-pulseglow" /> {LIVE_MATCHES.length} featured
+              </span>
+              <Link to="/profile" className="flex items-center gap-2 rounded-2xl glass px-2 py-1.5 pr-3 transition hover:bg-white/10">
+                <Avatar user={user} />
+                <span className="hidden text-sm font-medium sm:inline">{user.name.split(" ")[0]}</span>
+              </Link>
+            </div>
+          </div>
+        </header>
+
+        <main className="px-4 pb-10 sm:px-6">
+          {/* Hero banner */}
+          <motion.section
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="relative overflow-hidden rounded-[2rem] glass-strong p-7 sm:p-10"
+            className="relative mt-5 overflow-hidden rounded-[2rem] p-8 sm:p-12"
+            style={{
+              backgroundImage:
+                "linear-gradient(120deg, #2b6bff 0%, #6a3cff 45%, #9b5cff 70%, #ff3d77 110%)",
+            }}
           >
-            <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-neon/30 blur-3xl" />
-            <div className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-electric/20 blur-3xl" />
-            <div className="relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-              <div className="flex items-center gap-4">
-                <Avatar user={user} size={56} />
-                <div>
-                  <span className="chip glass mb-2 text-white/70">
-                    <Sparkles size={13} className="text-sunset" /> {greeting()}
-                  </span>
-                  <h1 className="font-display text-3xl font-bold sm:text-4xl">
-                    Welcome, <span className="gradient-text">{user.name.split(" ")[0]}</span>
-                  </h1>
-                  <p className="mt-1 text-white/55">Here's what's happening across the SportVerse today.</p>
-                </div>
-              </div>
+            <div className="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-white/20 blur-3xl" />
+            <div className="absolute -bottom-16 left-1/3 h-56 w-56 rounded-full bg-black/20 blur-3xl" />
+            <div className="relative max-w-2xl">
+              <span className="chip bg-white/20 text-white">
+                <Sparkles size={13} /> {greeting()}, {user.name.split(" ")[0]}
+              </span>
+              <h1 className="mt-4 font-display text-4xl font-bold leading-tight sm:text-5xl">
+                Your front-row seat to every sport on Earth.
+              </h1>
+              <p className="mt-3 max-w-xl text-white/85">
+                Pick a sport on the left to explore live-style scores, legends, rankings and more —
+                all in one breathtaking hub.
+              </p>
+              <a href="#live" className="btn-ghost mt-6 bg-white/15 text-white hover:bg-white/25">
+                Explore matches <ArrowRight size={16} />
+              </a>
             </div>
+          </motion.section>
 
-            <div className="relative mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {quickStats.map((s) => (
-                <div key={s.label} className="glass flex items-center gap-3 rounded-2xl p-4">
-                  <span
-                    className="flex h-11 w-11 items-center justify-center rounded-xl"
-                    style={{ background: `${s.color}22`, color: s.color }}
-                  >
-                    <s.icon size={20} />
-                  </span>
-                  <div>
-                    <p className="font-display text-2xl font-bold leading-none">{s.value}</p>
-                    <p className="mt-1 text-xs text-white/50">{s.label}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        </section>
-
-        <LiveMatches />
-        <SportOfTheDay />
-        <SportsCategories />
-        <Athletes />
-        <Rankings />
-        <NewsSection />
-        <Teams />
-        <Stadiums />
-        <Events />
-        <FunFacts />
-      </main>
-      <Footer />
+          <LiveMatches activeSport={activeSport} onSelect={setActiveSport} />
+          <SportOfTheDay />
+          <SportsCategories />
+          <Athletes />
+          <Rankings />
+          <NewsSection />
+          <Teams />
+          <Stadiums />
+          <Events />
+          <FunFacts />
+        </main>
+        <Footer />
+      </div>
     </div>
   );
 }
