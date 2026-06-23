@@ -16,7 +16,6 @@ import Stadiums from "../components/sections/Stadiums.jsx";
 import Events from "../components/sections/Events.jsx";
 import FunFacts from "../components/sections/FunFacts.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
-import { LIVE_MATCHES } from "../data/sportsData.js";
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -51,7 +50,7 @@ export default function Dashboard() {
             </div>
             <div className="flex items-center gap-3">
               <span className="chip glass hidden text-emerald2 sm:inline-flex">
-                <Radio size={12} className="animate-pulseglow" /> {LIVE_MATCHES.length} featured
+                <Radio size={12} className="animate-pulseglow" /> Live scores
               </span>
               <Link to="/profile" className="flex items-center gap-2 rounded-2xl glass px-2 py-1.5 pr-3 transition hover:bg-white/10">
                 <Avatar user={user} />

@@ -1,19 +1,26 @@
-import { motion } from "framer-motion";
-import { Radio, MapPin } from "lucide-react";
+import { Radio, MapPin, RefreshCw } from "lucide-react";
 import TiltCard from "../ui/TiltCard.jsx";
 import Reveal from "../ui/Reveal.jsx";
-import { LIVE_MATCHES, SPORT_CATEGORIES } from "../../data/sportsData.js";
+import { SPORT_CATEGORIES } from "../../data/sportsData.js";
+import useLiveScores from "../../hooks/useLiveScores.js";
+
+const STATUS_STYLES = {
+  LIVE: "bg-hotpink/20 text-hotpink",
+  FINAL: "bg-white/10 text-white/60",
+  UPCOMING: "bg-electric/20 text-electric",
+};
 
 function MatchCard({ m, index }) {
   return (
-    <Reveal delay={index * 0.06}>
+    <Reveal delay={index * 0.05}>
       <TiltCard className="glass h-full p-5">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="chip bg-white/5 text-white/70">
-            <span>{m.emoji}</span> {m.league}
+            <span>{m.emoji}</span> <span className="truncate">{m.league}</span>
           </span>
-          <span className="chip bg-hotpink/20 text-hotpink">
-            <Radio size={12} className="animate-pulseglow" /> {m.status}
+          <span className={`chip ${STATUS_STYLES[m.status] || "bg-white/10 text-white/60"}`}>
+            {m.status === "LIVE" && <Radio size={12} className="animate-pulseglow" />}
+            {m.status}
           </span>
         </div>
 
@@ -21,16 +28,19 @@ function MatchCard({ m, index }) {
           <Team team={m.home} />
           <div className="flex items-center gap-3">
             <div className="h-px flex-1 bg-white/10" />
-            <span className="rounded-lg bg-white/5 px-2 py-0.5 text-xs font-semibold text-emerald2">
-              {m.minute}
+            <span className="rounded-lg bg-white/5 px-2 py-0.5 text-center text-xs font-semibold text-emerald2">
+              {m.minute || "—"}
             </span>
             <div className="h-px flex-1 bg-white/10" />
           </div>
           <Team team={m.away} />
         </div>
 
-        <div className="mt-5 flex items-center gap-1.5 text-xs text-white/45">
-          <MapPin size={12} /> {m.venue}
+        <div className="mt-5 flex items-center justify-between text-xs text-white/45">
+          <span className="flex items-center gap-1.5 truncate">
+            <MapPin size={12} /> {m.venue || "TBD"}
+          </span>
+          {m.demo && <span className="shrink-0 text-white/30">demo</span>}
         </div>
       </TiltCard>
     </Reveal>
@@ -39,26 +49,38 @@ function MatchCard({ m, index }) {
 
 function Team({ team }) {
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <span className="text-2xl">{team.flag}</span>
-        <span className="font-semibold">{team.name}</span>
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center gap-3">
+        {team.logo ? (
+          <img src={team.logo} alt="" className="h-7 w-7 shrink-0 object-contain" loading="lazy" />
+        ) : (
+          <span className="text-2xl">{team.flag}</span>
+        )}
+        <span className="truncate font-semibold">{team.name}</span>
       </div>
-      <span className="font-display text-xl font-bold tabular-nums">{team.score}</span>
+      <span className="shrink-0 font-display text-xl font-bold tabular-nums">{team.score}</span>
+    </div>
+  );
+}
+
+function SkeletonCard() {
+  return (
+    <div className="glass h-44 animate-pulse rounded-2xl p-5">
+      <div className="h-4 w-1/2 rounded bg-white/10" />
+      <div className="mt-6 h-4 w-3/4 rounded bg-white/10" />
+      <div className="mt-4 h-4 w-2/3 rounded bg-white/10" />
     </div>
   );
 }
 
 export default function LiveMatches({ activeSport = "all", onSelect }) {
+  const { matches, loading, error, updatedAt, refresh } = useLiveScores();
+
   const activeName =
-    activeSport === "all"
-      ? null
-      : SPORT_CATEGORIES.find((c) => c.id === activeSport)?.name;
+    activeSport === "all" ? null : SPORT_CATEGORIES.find((c) => c.id === activeSport)?.name;
 
-  const matches = activeName
-    ? LIVE_MATCHES.filter((m) => m.sport === activeName)
-    : LIVE_MATCHES;
-
+  const visible = activeName ? matches.filter((m) => m.sport === activeName) : matches;
+  const liveCount = matches.filter((m) => m.status === "LIVE").length;
   const chips = [{ id: "all", name: "All Sports", emoji: "✨" }, ...SPORT_CATEGORIES];
 
   return (
@@ -66,23 +88,28 @@ export default function LiveMatches({ activeSport = "all", onSelect }) {
       <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <span className="chip glass mb-4 text-white/70">
-            <span className="h-1.5 w-1.5 rounded-full bg-hotpink animate-pulseglow" /> Featured now
+            <span className="h-1.5 w-1.5 rounded-full bg-hotpink animate-pulseglow" />
+            {liveCount > 0 ? `${liveCount} live now` : "Live scores"}
           </span>
           <h2 className="section-title">
             <span className="gradient-text">Match Center</span>
           </h2>
           <p className="mt-3 max-w-xl text-white/60">
-            Showcase scoreboards across every sport — sample fixtures, the same every visit.
+            {error
+              ? "Live feed offline — showing sample fixtures."
+              : "Real live scores from around the world, auto-updating every 30 seconds."}
           </p>
         </div>
-        <motion.span
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          className="chip glass text-emerald2"
+        <button
+          onClick={refresh}
+          className="chip glass text-emerald2 transition hover:bg-white/10"
+          title="Refresh now"
         >
-          {matches.length} {matches.length === 1 ? "match" : "matches"}
-        </motion.span>
+          <RefreshCw size={12} className={loading ? "animate-spin" : ""} />
+          {updatedAt
+            ? `Updated ${updatedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+            : "Loading…"}
+        </button>
       </div>
 
       {onSelect && (
@@ -106,15 +133,21 @@ export default function LiveMatches({ activeSport = "all", onSelect }) {
         </div>
       )}
 
-      {matches.length > 0 ? (
+      {visible.length > 0 ? (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {matches.map((m, i) => (
+          {visible.map((m, i) => (
             <MatchCard key={m.id} m={m} index={i} />
+          ))}
+        </div>
+      ) : loading ? (
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <SkeletonCard key={i} />
           ))}
         </div>
       ) : (
         <div className="mt-8 glass rounded-2xl p-10 text-center text-white/55">
-          No featured matches for this sport right now — check back soon.
+          No matches scheduled for this sport right now — check back soon.
         </div>
       )}
     </section>

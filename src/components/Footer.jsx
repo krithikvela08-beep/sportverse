@@ -82,7 +82,7 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-sm text-white/45 sm:flex-row">
           <p>© {new Date().getFullYear()} SportVerse. Crafted for the love of sport.</p>
-          <p>Made with ⚡ — demo data, no real scores.</p>
+          <p>Made with ⚡ — live scores via ESPN, updated in real time.</p>
         </div>
       </div>
     </footer>
