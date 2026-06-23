@@ -47,6 +47,12 @@ function MatchCard({ m, index }) {
   );
 }
 
+function initials(name = "") {
+  const p = name.trim().split(/\s+/);
+  if (p.length === 1) return p[0].slice(0, 3).toUpperCase();
+  return (p[0][0] + p[p.length - 1][0]).toUpperCase();
+}
+
 function Team({ team }) {
   return (
     <div className="flex items-center justify-between gap-2">
@@ -54,11 +60,13 @@ function Team({ team }) {
         {team.logo ? (
           <img src={team.logo} alt="" className="h-7 w-7 shrink-0 object-contain" loading="lazy" />
         ) : (
-          <span className="text-2xl">{team.flag}</span>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold text-white/80">
+            {team.abbrev || initials(team.name)}
+          </span>
         )}
         <span className="truncate font-semibold">{team.name}</span>
       </div>
-      <span className="shrink-0 font-display text-xl font-bold tabular-nums">{team.score}</span>
+      <span className="shrink-0 font-display text-base font-bold tabular-nums">{team.score}</span>
     </div>
   );
 }
@@ -147,7 +155,13 @@ export default function LiveMatches({ activeSport = "all", onSelect }) {
         </div>
       ) : (
         <div className="mt-8 glass rounded-2xl p-10 text-center text-white/55">
-          No matches scheduled for this sport right now — check back soon.
+          <p className="text-2xl">📭</p>
+          <p className="mt-2 font-semibold text-white/80">
+            No {activeName || "sports"} matches right now
+          </p>
+          <p className="mt-1 text-sm">
+            No live, upcoming or recent games for {activeName || "this sport"} in the last few days.
+          </p>
         </div>
       )}
     </section>
